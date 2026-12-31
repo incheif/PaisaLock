@@ -1,0 +1,10 @@
+[project]
+name = "paisa-lock-backend"
+version = "0.1.0"
+description = "PaisaLock deterministic control plane and durable Temporal execution engine"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+pythonpath = ["."]

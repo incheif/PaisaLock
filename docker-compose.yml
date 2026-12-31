@@ -1,0 +1,46 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: paisa-lock-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-paisa}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-paisa_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-paisa_lock}
+    ports:
+      - "5432:5432"
+    volumes:
+      - paisa_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-paisa} -d ${POSTGRES_DB:-paisa_lock}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  temporal:
+    image: temporalio/auto-setup:1.25.2
+    container_name: paisa-lock-temporal
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      - DB=postgres12
+      - DB_PORT=5432
+      - POSTGRES_USER=${POSTGRES_USER:-paisa}
+      - POSTGRES_PWD=${POSTGRES_PASSWORD:-paisa_dev}
+      - POSTGRES_SEEDS=postgres
+    ports:
+      - "7233:7233"
+
+  temporal-ui:
+    image: temporalio/ui:2.31.2
+    container_name: paisa-lock-temporal-ui
+    depends_on:
+      - temporal
+    environment:
+      - TEMPORAL_ADDRESS=temporal:7233
+      - TEMPORAL_CORS_ORIGINS=http://localhost:3000
+    ports:
+      - "8233:8080"
+
+volumes:
+  paisa_pgdata:

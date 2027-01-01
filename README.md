@@ -85,6 +85,8 @@ cd ..\frontend
 npm run build
 ```
 
+*(Note: `scripts/demo_crash_recovery.py` runs standalone against Temporal's embedded time-skipping test server with `max_cached_workflows=0` to force full history replay on worker restart, so no Docker container is required.)*
+
 ---
 
 ## Verified Evaluation Results
